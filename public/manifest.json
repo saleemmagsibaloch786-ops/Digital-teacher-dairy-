@@ -1,0 +1,23 @@
+{
+  "name": "Teacher Diary - Digital Management",
+  "short_name": "Teacher Diary",
+  "description": "Professional digital diary for classroom management, attendance, and student tracking.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "https://picsum.photos/seed/teacher-diary-192/192/192",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://picsum.photos/seed/teacher-diary-512/512/512",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

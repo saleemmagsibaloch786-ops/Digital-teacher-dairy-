@@ -16,6 +16,7 @@ const initialData: DashboardData = {
     voiceMonitorId: '',
     messageBuddyId: '',
     cleaningGroups: [],
+    customRoles: [],
   },
   clubs: [],
   tasks: [],

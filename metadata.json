@@ -1,6 +1,6 @@
 {
-  "name": "Digital Teacher Diary",
-  "description": "A comprehensive digital management system for teachers to track attendance, behavior, responsibilities, clubs, and tasks.",
-  "requestFramePermissions": [],
+  "name": "Teacher Diary",
+  "description": "Professional digital diary and classroom management system for teachers with offline support.",
+  "requestFramePermissions": ["camera"],
   "majorCapabilities": []
 }

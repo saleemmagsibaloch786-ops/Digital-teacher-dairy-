@@ -12,7 +12,7 @@ export interface Student {
   photoUrl?: string;
 }
 
-export type AttendanceStatus = 'present' | 'absent' | 'late';
+export type AttendanceStatus = 'present' | 'absent' | 'late' | 'leave';
 
 export interface AttendanceRecord {
   studentId: string;
@@ -36,17 +36,34 @@ export interface CleaningGroup {
   memberIds: string[];
 }
 
+export interface CustomRole {
+  id: string;
+  name: string;
+  studentId: string;
+}
+
 export interface Responsibilities {
   monitorId: string;
   voiceMonitorId: string;
   messageBuddyId: string;
   cleaningGroups: CleaningGroup[];
+  customRoles?: CustomRole[];
+}
+
+export interface ActivityParticipation {
+  id: string;
+  activityName: string;
+  date: string;
+  points: number;
 }
 
 export interface Club {
   id: string;
   name: string;
   memberIds: string[];
+  badge?: string;
+  flagColor?: string;
+  activities?: ActivityParticipation[];
 }
 
 export type TaskType = 'daily' | 'weekly' | 'monthly';

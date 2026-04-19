@@ -18,7 +18,7 @@ declare module 'jspdf' {
   }
 }
 
-export async function generateFullReport(data: DashboardData) {
+export async function generateFullReport(data: DashboardData, teacherName: string = 'Class Teacher') {
   const doc = new jsPDF('p', 'mm', 'a4');
   const { settings, students, responsibilities, tasks, clubs } = data;
   const performanceStats = analyzePerformance(data);
@@ -35,16 +35,42 @@ export async function generateFullReport(data: DashboardData) {
     doc.setTextColor(100, 116, 139); // Text muted
     doc.text(settings.address || 'Institution Address', 105, 26, { align: 'center' });
 
+    doc.setFontSize(11);
+    doc.setTextColor(30, 41, 59);
+    doc.text(`Class Teacher: ${teacherName}`, 105, 32, { align: 'center' });
+
     doc.setDrawColor(226, 232, 240); // Border base
-    doc.line(20, 32, 190, 32);
+    doc.line(20, 35, 190, 35);
 
     doc.setFontSize(16);
     doc.setTextColor(30, 41, 59); // Text main
-    doc.text(title, 105, 42, { align: 'center' });
+    doc.text(title, 105, 45, { align: 'center' });
     
     doc.setFontSize(8);
     doc.setTextColor(150, 150, 150);
-    doc.text(`Report Generated On: ${new Date().toLocaleString()}`, 105, 48, { align: 'center' });
+    doc.text(`Report Generated On: ${new Date().toLocaleString()}`, 105, 51, { align: 'center' });
+  };
+
+  const addSignatureBlock = () => {
+    const finalY = (doc as any).lastAutoTable ? (doc as any).lastAutoTable.finalY + 20 : 250;
+    const pageHeight = doc.internal.pageSize.getHeight();
+    
+    // Ensure signature block isn't cut off at the bottom
+    const sigY = finalY > pageHeight - 40 ? pageHeight - 40 : finalY;
+
+    doc.setDrawColor(200, 200, 200);
+    doc.line(20, sigY + 15, 80, sigY + 15);
+    doc.line(130, sigY + 15, 190, sigY + 15);
+    
+    doc.setFontSize(9);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Class Teacher Signature', 50, sigY + 20, { align: 'center' });
+    doc.text('Principal / Head Stamp', 160, sigY + 20, { align: 'center' });
+    
+    doc.setFontSize(10);
+    doc.setTextColor(30, 41, 59);
+    doc.setFont('inter', 'bold');
+    doc.text(teacherName, 50, sigY + 12, { align: 'center' });
   };
 
   // Section 1: Students Dashboard & Performance
@@ -58,18 +84,55 @@ export async function generateFullReport(data: DashboardData) {
       s.fatherName,
       `${perf?.attendanceRate}%`,
       `${perf?.taskCompletionRate}%`,
-      perf?.badges.join(', ') || 'None'
+      `${perf?.hygieneScore}%`,
+      perf?.badges.join(', ') || 'None',
+      s.photoUrl || '' 
     ];
   });
 
   doc.autoTable({
     startY: 55,
-    head: [['ID', 'Name', 'Father Name', 'Attnd %', 'Task %', 'Achievements']],
+    head: [['ID', 'Name', 'Father Name', 'Attnd %', 'Task %', 'Hyg %', 'Badges', 'Avatar']],
     body: studentRows,
     theme: 'grid',
-    headStyles: { fillStyle: 'F', fillColor: [79, 70, 229], textColor: [255, 255, 255], fontStyle: 'bold' },
+    headStyles: { 
+      fillStyle: 'F', 
+      fillColor: [79, 70, 229], 
+      textColor: [255, 255, 255], 
+      fontStyle: 'bold',
+      halign: 'center'
+    },
+    bodyStyles: {
+      minCellHeight: 18,
+      valign: 'middle',
+      fontSize: 8
+    },
     alternateRowStyles: { fillColor: [248, 250, 252] },
-    margin: { top: 60 }
+    margin: { left: 10, right: 10 },
+    didDrawCell: (data: any) => {
+      if (data.column.index === 7 && data.cell.text[0] && data.section === 'body') {
+        const photoUrl = data.cell.text[0];
+        if (photoUrl.startsWith('data:image')) {
+          try {
+            const padding = 2;
+            const size = data.cell.height - (padding * 2);
+            doc.addImage(photoUrl, 'JPEG', data.cell.x + padding, data.cell.y + padding, size, size);
+          } catch (e) {
+            console.error("Failed to add image to PDF", e);
+          }
+        }
+      }
+    },
+    columnStyles: {
+      0: { cellWidth: 12, halign: 'center' },
+      1: { cellWidth: 35 },
+      2: { cellWidth: 35 },
+      3: { cellWidth: 15, halign: 'center' },
+      4: { cellWidth: 15, halign: 'center' },
+      5: { cellWidth: 15, halign: 'center' },
+      6: { cellWidth: 43 },
+      7: { cellWidth: 20, cellPadding: 2, textColor: [255, 255, 255, 0], halign: 'center' } 
+    }
   });
 
   // Section 2: Cleaning Groups & Responsibilities
@@ -131,6 +194,8 @@ export async function generateFullReport(data: DashboardData) {
     theme: 'grid',
     headStyles: { fillColor: [147, 51, 234] } // Purple
   });
+
+  addSignatureBlock();
 
   // Final Save
   doc.save(`Teacher_Diary_Report_${new Date().toISOString().split('T')[0]}.pdf`);

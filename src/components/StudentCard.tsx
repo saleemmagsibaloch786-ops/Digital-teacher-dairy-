@@ -3,32 +3,64 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { Student } from '../types';
-import { User, Edit2, Trash2, Phone, Users as UserCircle, Star as StarIcon, ShieldCheck } from 'lucide-react';
+import { User, Edit2, Trash2, Phone, Users as UserCircle, Star as StarIcon, ShieldCheck, Camera } from 'lucide-react';
+import { PhotoUpload } from './PhotoUpload';
 
 interface StudentCardProps {
   key?: string;
   student: Student;
   badges?: string[];
   onEdit?: (student: Student) => void;
+  onUpdate?: (student: Student) => void;
   onDelete?: (id: string) => void;
 }
 
-export function StudentCard({ student, badges = [], onEdit, onDelete }: StudentCardProps) {
+export function StudentCard({ student, badges = [], onEdit, onUpdate, onDelete }: StudentCardProps) {
+  const [isEditingPhoto, setIsEditingPhoto] = useState(false);
+
   return (
-    <div className="bg-white p-5 rounded-xl shadow-sm border border-border-base hover:border-primary/30 transition-all group relative overflow-hidden flex flex-col h-full">
+    <motion.div 
+      whileHover={{ 
+        y: -4, 
+        scale: 1.015,
+        transition: { duration: 0.2, ease: "easeOut" }
+      }}
+      className="bg-white p-5 rounded-xl shadow-sm border border-border-base hover:border-primary/30 hover:shadow-xl transition-colors group relative overflow-hidden flex flex-col h-full cursor-default"
+    >
       {/* Decorative Geometry */}
       <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 -mr-12 -mt-12 rounded-full opacity-50 group-hover:scale-110 transition-transform" />
       
       <div className="relative z-10 flex-1">
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-bg-base border border-border-base rounded-lg flex items-center justify-center text-primary font-black text-xl shadow-inner">
-              {student.name.charAt(0)}
+            <div 
+              className={`w-14 h-14 flex-shrink-0 bg-bg-base border border-border-base rounded-lg overflow-hidden flex items-center justify-center shadow-inner relative group/avatar ${onUpdate ? 'cursor-pointer' : ''}`}
+              onClick={() => onUpdate && setIsEditingPhoto(true)}
+            >
+              {student.photoUrl ? (
+                <img 
+                  src={student.photoUrl} 
+                  alt={student.name} 
+                  className="w-full h-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div className="flex items-center justify-center w-full h-full bg-primary/5 text-primary">
+                  <span className="font-black text-xl leading-none">{student.name.charAt(0)}</span>
+                </div>
+              )}
+              
+              {onUpdate && (
+                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover/avatar:opacity-100 transition-opacity">
+                  <Camera size={16} className="text-white" />
+                </div>
+              )}
             </div>
-            <div>
-              <h3 className="font-bold text-text-main leading-tight text-base">{student.name}</h3>
+            <div className="min-w-0">
+              <h3 className="font-bold text-text-main leading-tight text-base truncate">{student.name}</h3>
               <p className="text-[10px] text-primary font-black uppercase tracking-widest mt-0.5 bg-primary/5 px-2 py-0.5 rounded-full inline-block">
                 ID: {student.rollNo}
               </p>
@@ -54,6 +86,41 @@ export function StudentCard({ student, badges = [], onEdit, onDelete }: StudentC
             )}
           </div>
         </div>
+
+        {/* Photo Edit Overlay/Modal */}
+        {isEditingPhoto && (
+          <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 relative animate-in zoom-in-95 duration-200">
+              <button 
+                onClick={() => setIsEditingPhoto(false)}
+                className="absolute top-4 right-4 text-text-muted hover:text-text-main"
+              >
+                <Trash2 size={20} />
+              </button>
+              
+              <h3 className="text-sm font-bold uppercase tracking-widest text-center mb-6">Update Profile Photo</h3>
+              
+              <PhotoUpload 
+                currentPhotoUrl={student.photoUrl}
+                onPhotoSelected={(url) => {
+                  if (onUpdate) {
+                    onUpdate({ ...student, photoUrl: url });
+                  }
+                  setIsEditingPhoto(false);
+                }}
+              />
+              
+              <div className="mt-6 flex justify-center">
+                <button 
+                  onClick={() => setIsEditingPhoto(false)}
+                  className="text-[10px] font-black uppercase tracking-widest text-text-muted hover:text-primary transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Badges Section */}
         {badges.length > 0 && (
@@ -88,6 +155,6 @@ export function StudentCard({ student, badges = [], onEdit, onDelete }: StudentC
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
